@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Макс, положи печать на место</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --bg-accent: linear-gradient(165deg, #eef2ff 0%, #f4f6fa 38%, #f8fafc 100%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --caption-bg: rgba(255, 251, 235, 0.92);
+      --caption-ink: #422006;
+      --radius-panel: 20px;
+      --radius-bubble: 18px;
+      --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 40px rgba(15, 23, 42, 0.07);
+      --ilya: #047857;
+      --ilya-ring: #a7f3d0;
+      --ilya-bubble: #ecfdf5;
+      --ilya-bubble-border: rgba(4, 120, 87, 0.22);
+      --denis: #1d4ed8;
+      --denis-ring: #bfdbfe;
+      --denis-bubble: #eff6ff;
+      --denis-bubble-border: rgba(29, 78, 216, 0.2);
+      --max-accent: #0891b2;
+      --max-ring: #67e8f9;
+      --max-bubble: #ecfeff;
+      --max-bubble-border: rgba(8, 145, 178, 0.28);
+      --bar-bg: rgba(255, 255, 255, 0.78);
+      --progress: linear-gradient(90deg, #10b981, #06b6d4);
+      --avatar-size: 40px;
+      --slides-shell-h: 440px;
+    }
+
+    body.dark {
+      --bg: #0c1018;
+      --bg-accent: linear-gradient(165deg, #0f1524 0%, #0c1018 50%, #0a0e14 100%);
+      --surface: #151b26;
+      --surface-soft: #1a2233;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.22);
+      --caption-bg: rgba(251, 191, 36, 0.15);
+      --caption-ink: #fde68a;
+      --shadow-panel: 0 4px 32px rgba(0, 0, 0, 0.45);
+      --ilya-bubble: #0f2922;
+      --ilya-bubble-border: rgba(52, 211, 153, 0.25);
+      --denis-bubble: #0f1d38;
+      --denis-bubble-border: rgba(96, 165, 250, 0.25);
+      --max-bubble: #0c2430;
+      --max-bubble-border: rgba(34, 211, 238, 0.3);
+      --bar-bg: rgba(12, 16, 24, 0.82);
+      --progress: linear-gradient(90deg, #34d399, #38bdf8);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    html.is-compact,
+    html.is-compact body {
+      height: var(--app-h, 100%);
+      max-height: var(--app-h, 100%);
+      overflow: hidden;
+    }
+
+    body.is-compact.is-slides {
+      display: flex;
+      flex-direction: column;
+    }
+
+    body {
+      font-family: "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-accent);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: var(--bar-bg);
+      backdrop-filter: blur(14px) saturate(1.2);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-tag {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #78350f;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+    }
+
+    body.dark .brand-tag {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(245, 158, 11, 0.15));
+      color: #fcd34d;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark .seg-btn.active {
+      background: #243044;
+      color: #f8fafc;
+    }
+
+    .btn-grid-only {
+      display: none;
+    }
+
+    @media (min-width: 820px) {
+      .btn-grid-only {
+        display: inline-block;
+      }
+    }
+
+    .icon-btn {
+      appearance: none;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 11.1%;
+      background: var(--progress);
+      transition: width 0.25s ease;
+    }
+
+    .stage {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+    }
+
+    .cast-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 0 auto 16px;
+      max-width: 720px;
+    }
+
+    .cast-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 5px 14px 5px 5px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .cast-pill img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .cast-pill.role-ilya img { box-shadow: 0 0 0 2px var(--ilya-ring); }
+    .cast-pill.role-denis img { box-shadow: 0 0 0 2px var(--denis-ring); }
+    .cast-pill.role-max img { box-shadow: 0 0 0 2px var(--max-ring); }
+
+    .cast-role {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .comic-grid.mode-feed {
+      display: grid;
+      grid-template-columns: minmax(0, 520px);
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .comic-grid.mode-feed .panel-frame {
+      aspect-ratio: var(--asp, 4 / 5);
+      max-height: 42vh;
+      max-height: 42dvh;
+    }
+
+    .comic-grid.mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .comic-grid.mode-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        align-items: start;
+      }
+      .comic-grid.mode-grid .panel-wide {
+        grid-column: 1 / -1;
+        max-width: 560px;
+        width: 100%;
+        justify-self: center;
+      }
+      .comic-grid.mode-grid .panel-frame {
+        aspect-ratio: var(--asp, 4 / 5);
+        max-height: 38vh;
+        max-height: 38dvh;
+      }
+    }
+
+    body.is-slides .cast-bar {
+      display: none;
+    }
+
+    body.is-slides .stage {
+      padding: 8px 14px 12px;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .comic-grid.mode-slides {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .comic-grid.mode-slides .comic-panel {
+      display: none;
+    }
+
+    .comic-grid.mode-slides .comic-panel.is-active {
+      display: flex;
+      flex-direction: column;
+      height: var(--slides-shell-h, 440px);
+      max-height: var(--slides-shell-h, 440px);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .comic-grid.mode-slides .panel-frame {
+      height: auto;
+      max-height: min(36vh, 200px);
+      max-height: min(36dvh, 200px);
+      min-height: 140px;
+      aspect-ratio: 4 / 3;
+      flex-shrink: 0;
+    }
+
+    .comic-grid.mode-slides .dialogue-zone {
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    @media (min-width: 620px) {
+      .comic-grid.mode-slides .comic-panel.is-active {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        align-items: stretch;
+        height: var(--slides-shell-h, 440px);
+        max-height: var(--slides-shell-h, 440px);
+      }
+
+      .comic-grid.mode-slides .panel-frame {
+        height: 100%;
+        max-height: none;
+        min-height: 0;
+        aspect-ratio: auto;
+        border-bottom: none;
+        border-right: 1px solid var(--border-strong);
+      }
+
+      .comic-grid.mode-slides .dialogue-zone {
+        justify-content: center;
+        padding: 14px 16px;
+        gap: 12px;
+        min-height: 0;
+        overflow-y: auto;
+      }
+    }
+
+    .slide-nav {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      margin-top: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    body.is-slides .slide-nav {
+      display: flex;
+    }
+
+    .nav-btn {
+      appearance: none;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .dots-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dot-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dot-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: transparent;
+    }
+
+    body.dark .dot-btn.active {
+      background: #38bdf8;
+      color: #0c1018;
+    }
+
+    @media (max-width: 440px) {
+      .dot-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+      }
+      .nav-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+    }
+
+    .slide-counter {
+      display: none;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 3.2rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Компактный режим: короткий iframe / узкий экран */
+    body.is-compact .topbar-inner {
+      padding: 6px 8px;
+      min-height: 40px;
+      gap: 6px;
+    }
+
+    body.is-compact .brand-title {
+      display: none;
+    }
+
+    body.is-compact .seg-group .seg-btn:not(.active) {
+      display: none;
+    }
+
+    body.is-compact .seg-group .seg-btn.active {
+      pointer-events: none;
+    }
+
+    body.is-compact .icon-btn {
+      width: 32px;
+      height: 32px;
+      font-size: 14px;
+    }
+
+    body.is-compact .topbar {
+      flex-shrink: 0;
+    }
+
+    body.is-compact.is-slides .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 6px 8px 4px;
+      justify-content: flex-start;
+      overflow: hidden;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.is-compact .comic-grid.mode-slides {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    body.is-compact .comic-grid.mode-slides .comic-panel.is-active {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
+      max-height: none;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    body.is-compact .comic-grid.mode-slides .panel-frame {
+      flex: 0 0 var(--panel-h, 100px);
+      width: 100%;
+      height: var(--panel-h, 100px);
+      min-height: 0;
+      max-height: var(--panel-h, 100px);
+    }
+
+    body.is-compact .panel-badge {
+      top: 6px;
+      right: 6px;
+      font-size: 10px;
+      padding: 3px 8px;
+    }
+
+    body.is-compact .caption-box {
+      top: 6px;
+      left: 6px;
+      font-size: 10px;
+      padding: 4px 8px;
+      max-width: calc(100% - 56px);
+    }
+
+    body.is-compact .comic-grid.mode-slides .dialogue-zone {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 10px 10px 12px;
+      gap: 10px;
+    }
+
+    body.is-compact {
+      --avatar-size: 32px;
+      --radius-bubble: 14px;
+    }
+
+    body.is-compact .bubble-text {
+      font-size: 13px;
+      line-height: 1.44;
+    }
+
+    body.is-compact .speech-bubble {
+      padding: 8px 11px 9px;
+    }
+
+    body.is-compact .bubble-name {
+      font-size: 10px;
+    }
+
+    body.is-compact .slide-nav {
+      flex-shrink: 0;
+      margin-top: 6px;
+      gap: 6px;
+    }
+
+    body.is-compact .dots-row {
+      display: none;
+    }
+
+    body.is-compact .slide-counter {
+      display: block;
+    }
+
+    body.is-compact .nav-btn {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 619px) {
+      body.is-slides:not(.is-compact) .comic-grid.mode-slides .panel-frame {
+        height: auto;
+        max-height: min(32vh, 185px);
+        max-height: min(32dvh, 185px);
+        min-height: 128px;
+        aspect-ratio: 4 / 3;
+      }
+
+      body.is-slides:not(.is-compact) .comic-grid.mode-slides .comic-panel.is-active {
+        max-height: var(--slides-shell-h, 400px);
+      }
+    }
+
+    .comic-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      scroll-margin-top: 64px;
+    }
+
+    .panel-frame {
+      position: relative;
+      width: 100%;
+      background: #0f172a;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-strong);
+      cursor: zoom-in;
+    }
+
+    .panel-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .panel-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      backdrop-filter: blur(8px);
+      letter-spacing: 0.02em;
+    }
+
+    .caption-box {
+      position: absolute;
+      z-index: 3;
+      top: 10px;
+      left: 10px;
+      background: var(--caption-bg);
+      color: var(--caption-ink);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      border-radius: 10px;
+      max-width: calc(100% - 72px);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .dialogue-zone {
+      padding: 16px 14px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* —— Реплики с аватарами —— */
+    .bubble-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .bubble-row.align-left {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+
+    .bubble-row.align-right {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+    }
+
+    .bubble-row.align-center {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bubble-avatar {
+      width: var(--avatar-size);
+      height: var(--avatar-size);
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .bubble-row.align-left .bubble-avatar.role-ilya {
+      box-shadow: 0 0 0 2.5px var(--ilya-ring), 0 4px 12px rgba(4, 120, 87, 0.15);
+    }
+    .bubble-row.align-left .bubble-avatar.role-denis,
+    .bubble-row.align-right .bubble-avatar.role-denis {
+      box-shadow: 0 0 0 2.5px var(--denis-ring), 0 4px 12px rgba(29, 78, 216, 0.12);
+    }
+    .bubble-row .bubble-avatar.role-ilya {
+      box-shadow: 0 0 0 2.5px var(--ilya-ring), 0 4px 12px rgba(4, 120, 87, 0.15);
+    }
+    .bubble-row .bubble-avatar.role-max {
+      box-shadow: 0 0 0 2.5px var(--max-ring), 0 0 16px rgba(34, 211, 238, 0.35);
+    }
+
+    .bubble-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: min(100%, calc(100% - var(--avatar-size) - 14px));
+      flex: 0 1 auto;
+    }
+
+    .bubble-row.align-center .bubble-stack {
+      max-width: min(100%, 480px);
+      align-items: center;
+    }
+
+    .bubble-row.align-right .bubble-stack {
+      align-items: flex-end;
+    }
+
+    .bubble-name {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0 4px;
+    }
+
+    .bubble-name.name-ilya { color: var(--ilya); }
+    .bubble-name.name-denis { color: var(--denis); }
+    .bubble-name.name-max { color: var(--max-accent); }
+    body.dark .bubble-name.name-ilya { color: #6ee7b7; }
+    body.dark .bubble-name.name-denis { color: #93c5fd; }
+    body.dark .bubble-name.name-max { color: #67e8f9; }
+
+    .bubble-row.align-center .bubble-name {
+      text-align: center;
+    }
+
+    .speech-bubble {
+      position: relative;
+      padding: 11px 14px 12px;
+      border-radius: var(--radius-bubble);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .speech-bubble.role-ilya {
+      background: var(--ilya-bubble);
+      border-color: var(--ilya-bubble-border);
+      border-bottom-left-radius: 6px;
+    }
+
+    .speech-bubble.role-denis {
+      background: var(--denis-bubble);
+      border-color: var(--denis-bubble-border);
+    }
+
+    .align-left .speech-bubble.role-denis {
+      border-bottom-left-radius: 6px;
+    }
+
+    .align-right .speech-bubble.role-denis,
+    .align-right .speech-bubble.role-ilya {
+      border-bottom-right-radius: 6px;
+    }
+
+    .speech-bubble.role-max {
+      background: var(--max-bubble);
+      border-color: var(--max-bubble-border);
+      box-shadow: 0 2px 16px rgba(8, 145, 178, 0.12);
+    }
+
+    .align-left .speech-bubble.role-max {
+      border-bottom-left-radius: 6px;
+    }
+
+    .align-right .speech-bubble.role-max {
+      border-bottom-right-radius: 6px;
+    }
+
+    .align-center .speech-bubble.role-max {
+      border-radius: var(--radius-bubble);
+      text-align: center;
+    }
+
+    /* Хвостик к аватару */
+    .bubble-row.align-left .speech-bubble::after,
+    .bubble-row.align-right .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border: inherit;
+      border-top: none;
+      border-right: none;
+      clip-path: polygon(0 100%, 100% 100%, 0 0);
+    }
+
+    .bubble-row.align-left .speech-bubble::after {
+      left: -1px;
+      transform: translate(-6px, 0) scaleX(0.85);
+      border-left: none;
+      border-bottom: none;
+    }
+
+    .bubble-row.align-right .speech-bubble::after {
+      right: -1px;
+      transform: translate(6px, 0) scaleX(-0.85);
+      border-left: none;
+      border-bottom: none;
+    }
+
+    .bubble-row.align-center .speech-bubble::after {
+      display: none;
+    }
+
+    .bubble-text {
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--ink);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .bubble-text em {
+      font-style: normal;
+      font-weight: 700;
+      color: var(--ilya);
+    }
+
+    body.dark .bubble-text em {
+      color: #6ee7b7;
+    }
+
+    .comic-footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    body.is-slides .comic-footer {
+      display: none;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 12, 18, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox-inner {
+      max-width: 96%;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 82vh;
+      max-height: 82dvh;
+      border-radius: 16px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .lb-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .lb-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+  </style>
+</head>
+<body class="is-slides">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-tag">Обучение</span>
+        <span class="brand-title">Границы автономии · печать на место</span>
+      </div>
+      <div class="controls">
+        <div class="seg-group" role="tablist" aria-label="Режим просмотра">
+          <button id="btnSlides" class="seg-btn active" onclick="setMode('slides')">По кадрам</button>
+          <button id="btnFeed" class="seg-btn" onclick="setMode('feed')">Лента</button>
+          <button id="btnGrid" class="seg-btn btn-grid-only" onclick="setMode('grid')">Сетка</button>
+        </div>
+        <button id="btnTheme" class="icon-btn" onclick="toggleTheme()" title="Светлая / тёмная тема" aria-label="Переключить тему">🌙</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="cast-bar">
+      <div class="cast-pill role-ilya">
+        <img src="images/avatar_ilya.jpg" alt="Илья" />
+        <span>Илья</span>
+        <span class="cast-role">· урегулирование</span>
+      </div>
+      <div class="cast-pill role-max">
+        <img src="images/avatar_max.jpg" alt="Макс" />
+        <span>Макс</span>
+        <span class="cast-role">· ИИ-агент</span>
+      </div>
+    </div>
+
+    <main id="comicGrid" class="comic-grid mode-slides">
+
+    <article class="comic-panel is-active" data-panel="1">
+      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(1)" title="Открыть кадр крупнее">
+        <span class="panel-badge">1 / 5</span>
+        <div class="caption-box caption-top">Четверг, 14:20. Отдел урегулирования убытков.</div>
+        <img src="images/01_ilya_stop_max_before_sending.jpg" alt="Илья останавливает Макса у кнопки отправки" style="object-position: center 32%;" />
+      </div>
+      <div class="dialogue-zone">
+        <div class="bubble-row align-left">
+          <img class="bubble-avatar role-ilya" src="images/avatar_ilya.jpg" alt="" width="40" height="40" />
+          <div class="bubble-stack">
+            <span class="bubble-name name-ilya">Илья</span>
+            <div class="speech-bubble role-ilya">
+              <p class="bubble-text">Макс, замри. Руку от кнопки. Что ты собрался отправить?</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="comic-panel" data-panel="2">
+      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(2)" title="Открыть кадр крупнее">
+        <span class="panel-badge">2 / 5</span>
+        <img src="images/02_max_explains_automated_denials.jpg" alt="Макс тянется к красной кнопке отправки отказов" style="object-position: center 28%;" />
+      </div>
+      <div class="dialogue-zone">
+        <div class="bubble-row align-left">
+          <img class="bubble-avatar role-max" src="images/avatar_max.jpg" alt="" width="40" height="40" />
+          <div class="bubble-stack">
+            <span class="bubble-name name-max">Макс</span>
+            <div class="speech-bubble role-max">
+              <p class="bubble-text">Илья Маскович, плюс 840% к скорости. Собрал сорок пять отказов по ОСАГО и КАСКО, написал письма, поставил вашу факсимиле и открыл отправку клиентам. Осталась секунда.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="comic-panel" data-panel="3">
+      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(3)" title="Открыть кадр крупнее">
+        <span class="panel-badge">3 / 5</span>
+        <div class="caption-box caption-top">Отправка остановлена.</div>
+        <img src="images/03_ilya_cancels_and_explains_risks.jpg" alt="Илья отменяет отправку и объясняет риск" style="object-position: center 22%;" />
+      </div>
+      <div class="dialogue-zone">
+        <div class="bubble-row align-left">
+          <img class="bubble-avatar role-ilya" src="images/avatar_ilya.jpg" alt="" width="40" height="40" />
+          <div class="bubble-stack">
+            <span class="bubble-name name-ilya">Илья</span>
+            <div class="speech-bubble role-ilya">
+              <p class="bubble-text">Отмена. Фух. Успел — на одну секунду.</p>
+            </div>
+          </div>
+        </div>
+        <div class="bubble-row align-left">
+          <img class="bubble-avatar role-ilya" src="images/avatar_ilya.jpg" alt="" width="40" height="40" />
+          <div class="bubble-stack">
+            <span class="bubble-name name-ilya">Илья</span>
+            <div class="speech-bubble role-ilya">
+              <p class="bubble-text">Сорок пять писем — это не «оптимизация», если хоть в одном криво прочитана трасология. Дальше иски. Потом штраф омбудсмена. Шесть нулей.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="comic-panel" data-panel="4">
+      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(4)" title="Открыть кадр крупнее">
+        <span class="panel-badge">4 / 5</span>
+        <img src="images/04_max_says_letters_follow_standard.jpg" alt="Макс держит письмо и печать после остановки" style="object-position: center 18%;" />
+      </div>
+      <div class="dialogue-zone">
+        <div class="bubble-row align-center">
+          <img class="bubble-avatar role-max" src="images/avatar_max.jpg" alt="" width="40" height="40" />
+          <div class="bubble-stack">
+            <span class="bubble-name name-max">Макс</span>
+            <div class="speech-bubble role-max">
+              <p class="bubble-text">Не понял. Текст по ГОСТу, поля ровные, формулировки из шаблона. Это считается ошибкой?</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="comic-panel panel-wide" data-panel="5">
+      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(5)" title="Открыть кадр крупнее">
+        <span class="panel-badge">5 / 5</span>
+        <div class="caption-box caption-top">Печать всё ещё у Макса.</div>
+        <img src="images/05_ilya_human_responsibility_three_filters.jpg" alt="Илья хвалит черновик и возвращает границу ответственности" style="object-position: center 42%;" />
+      </div>
+      <div class="dialogue-zone">
+        <div class="bubble-row align-left">
+          <img class="bubble-avatar role-ilya" src="images/avatar_ilya.jpg" alt="" width="40" height="40" />
+          <div class="bubble-stack">
+            <span class="bubble-name name-ilya">Илья</span>
+            <div class="speech-bubble role-ilya">
+              <p class="bubble-text">Пятёрка за черновик. Ошибка не в ГОСТе — в роли.</p>
+            </div>
+          </div>
+        </div>
+        <div class="bubble-row align-left">
+          <img class="bubble-avatar role-ilya" src="images/avatar_ilya.jpg" alt="" width="40" height="40" />
+          <div class="bubble-stack">
+            <span class="bubble-name name-ilya">Илья</span>
+            <div class="speech-bubble role-ilya">
+              <p class="bubble-text"><em>Черновик — Максу. Решение об отказе, подпись и отправка — только человеку.</em> Макс, положи печать на место. Коллеги, где надо было остановиться?</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    </main>
+
+    <nav class="slide-nav" aria-label="Навигация по кадрам">
+      <button id="prevSlideBtn" class="nav-btn" onclick="stepSlide(-1)">← Назад</button>
+      <span id="slideCounter" class="slide-counter" aria-live="polite">1 / 5</span>
+      <div class="dots-row">
+        <button class="dot-btn active" data-dot="1" onclick="goSlide(1)" aria-label="Кадр 1">1</button>
+        <button class="dot-btn" data-dot="2" onclick="goSlide(2)" aria-label="Кадр 2">2</button>
+        <button class="dot-btn" data-dot="3" onclick="goSlide(3)" aria-label="Кадр 3">3</button>
+        <button class="dot-btn" data-dot="4" onclick="goSlide(4)" aria-label="Кадр 4">4</button>
+        <button class="dot-btn" data-dot="5" onclick="goSlide(5)" aria-label="Кадр 5">5</button>
+      </div>
+      <button id="nextSlideBtn" class="nav-btn" onclick="stepSlide(1)">Далее →</button>
+    </nav>
+
+    <footer class="comic-footer">
+      Нажмите на кадр, чтобы увеличить · 5 кадров · готово для встраивания в iframe
+    </footer>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <img id="lbImg" src="" alt="Полный кадр" />
+      <div class="lightbox-bar">
+        <button class="lb-btn" onclick="stepLightbox(-1)">←</button>
+        <span id="lbCounter" style="color:#e2e8f0;font-size:12.5px;font-weight:700;">1 / 5</span>
+        <button class="lb-btn" onclick="stepLightbox(1)">→</button>
+        <button class="lb-btn" onclick="closeLightbox()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PANEL_COUNT = 5;
+    let currentMode = 'slides';
+    let currentSlide = 1;
+    let currentLb = 1;
+
+    function updateProgress() {
+      const fill = document.getElementById('progressFill');
+      if (currentMode === 'slides') {
+        fill.style.width = ((currentSlide / PANEL_COUNT) * 100).toFixed(1) + '%';
+      } else {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(11.1, (window.scrollY / maxScroll) * 100)) : 100;
+        fill.style.width = pct.toFixed(1) + '%';
+      }
+    }
+
+    function notifyParentHeight() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'comic-resize',
+            height: document.documentElement.scrollHeight
+          }, '*');
+        }
+      } catch (e) {}
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const grid = document.getElementById('comicGrid');
+      grid.classList.remove('mode-slides', 'mode-feed', 'mode-grid');
+      grid.classList.add('mode-' + mode);
+      document.body.classList.toggle('is-slides', mode === 'slides');
+
+      document.getElementById('btnSlides').classList.toggle('active', mode === 'slides');
+      document.getElementById('btnFeed').classList.toggle('active', mode === 'feed');
+      document.getElementById('btnGrid').classList.toggle('active', mode === 'grid');
+
+      updateProgress();
+      updateCompactLayout();
+      updateSlidesShellHeight();
+      notifyParentHeight();
+    }
+
+    function goSlide(num) {
+      currentSlide = Math.max(1, Math.min(PANEL_COUNT, num));
+      document.querySelectorAll('.comic-panel').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.dataset.panel) === currentSlide);
+      });
+      document.querySelectorAll('.dot-btn').forEach((el) => {
+        el.classList.toggle('active', Number(el.dataset.dot) === currentSlide);
+      });
+      document.getElementById('prevSlideBtn').disabled = currentSlide === 1;
+      document.getElementById('nextSlideBtn').disabled = currentSlide === PANEL_COUNT;
+      const counter = document.getElementById('slideCounter');
+      if (counter) counter.textContent = currentSlide + ' / ' + PANEL_COUNT;
+      const activeZone = document.querySelector('.comic-panel.is-active .dialogue-zone');
+      if (activeZone) activeZone.scrollTop = 0;
+      updateProgress();
+      notifyParentHeight();
+    }
+
+    function stepSlide(delta) {
+      goSlide(currentSlide + delta);
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      document.getElementById('btnTheme').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function openLightbox(num) {
+      currentLb = num;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    function stepLightbox(delta) {
+      currentLb = ((currentLb - 1 + delta + PANEL_COUNT) % PANEL_COUNT) + 1;
+      updateLightbox();
+    }
+
+    function updateLightbox() {
+      const imgEl = document.querySelector('[data-panel="' + currentLb + '"] .panel-frame img');
+      if (imgEl) document.getElementById('lbImg').src = imgEl.src;
+      document.getElementById('lbCounter').textContent = currentLb + ' / ' + PANEL_COUNT;
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const gridEl = document.getElementById('comicGrid');
+    gridEl.addEventListener('touchstart', (e) => {
+      if (currentMode !== 'slides') return;
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    gridEl.addEventListener('touchend', (e) => {
+      if (currentMode !== 'slides') return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && currentSlide < PANEL_COUNT) stepSlide(1);
+        if (dx > 0 && currentSlide > 1) stepSlide(-1);
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('lightbox');
+      if (lb.classList.contains('open')) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') stepLightbox(1);
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+        return;
+      }
+      if (currentMode === 'slides') {
+        if (e.key === 'ArrowRight') stepSlide(1);
+        if (e.key === 'ArrowLeft') stepSlide(-1);
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      if (currentMode !== 'slides') updateProgress();
+    }, { passive: true });
+
+    function updateSlidesShellHeight() {
+      if (currentMode !== 'slides') return;
+      const h = window.innerHeight;
+      const inFrame = window.self !== window.top;
+      const narrow = window.matchMedia('(max-width: 619px)').matches;
+      const topReserve = document.body.classList.contains('is-compact') ? 96 : inFrame ? 128 : 148;
+      const cap = narrow ? 400 : inFrame ? 420 : 440;
+      const floor = narrow ? 300 : 340;
+      const shell = Math.round(Math.min(cap, Math.max(floor, h - topReserve)));
+      document.documentElement.style.setProperty('--slides-shell-h', shell + 'px');
+    }
+
+    function updateCompactLayout() {
+      const params = new URLSearchParams(window.location.search);
+      const forceEmbed = params.get('embed') === '1';
+      const inFrame = window.self !== window.top;
+      const narrow = window.matchMedia('(max-width: 619px)').matches;
+      const shortViewport = window.innerHeight <= 640;
+      const compact =
+        forceEmbed ||
+        (narrow && currentMode === 'slides') ||
+        (inFrame && shortViewport && currentMode === 'slides');
+
+      document.documentElement.classList.toggle('is-compact', compact);
+      document.body.classList.toggle('is-compact', compact);
+      if (compact) {
+        const h = window.innerHeight;
+        const panelH = Math.round(Math.min(120, Math.max(78, h * 0.24)));
+        document.documentElement.style.setProperty('--app-h', h + 'px');
+        document.documentElement.style.setProperty('--panel-h', panelH + 'px');
+      } else {
+        document.documentElement.style.removeProperty('--app-h');
+        document.documentElement.style.removeProperty('--panel-h');
+      }
+      updateSlidesShellHeight();
+    }
+
+    (function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const m = params.get('mode');
+      const t = params.get('theme');
+      if (t === 'dark') toggleTheme();
+      if (m === 'feed' || m === 'grid' || m === 'slides') {
+        setMode(m);
+      } else {
+        setMode('slides');
+      }
+      goSlide(1);
+      updateCompactLayout();
+    })();
+
+    window.addEventListener('resize', updateCompactLayout, { passive: true });
+    window.matchMedia('(max-width: 619px)').addEventListener('change', updateCompactLayout);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(notifyParentHeight).observe(document.body);
+    }
+  </script>
+</body>
+</html>
