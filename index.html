@@ -81,6 +81,20 @@
       overflow: hidden;
     }
 
+    @media (max-width: 619px) {
+      html:has(body.is-slides:not(.is-compact)),
+      body.is-slides:not(.is-compact) {
+        height: var(--app-h, 100dvh);
+        max-height: var(--app-h, 100dvh);
+        overflow: hidden;
+      }
+
+      body.is-slides:not(.is-compact) {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
     body.is-compact.is-slides {
       display: flex;
       flex-direction: column;
@@ -289,9 +303,17 @@
     }
 
     .comic-grid.mode-feed .panel-frame {
-      aspect-ratio: var(--asp, 4 / 5);
-      max-height: 42vh;
-      max-height: 42dvh;
+      aspect-ratio: auto;
+      max-height: none;
+      width: 100%;
+      margin-inline: 0;
+    }
+
+    .comic-grid.mode-feed .panel-frame img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      object-position: center top;
     }
 
     .comic-grid.mode-grid {
@@ -313,9 +335,9 @@
         justify-self: center;
       }
       .comic-grid.mode-grid .panel-frame {
-        aspect-ratio: var(--asp, 4 / 5);
-        max-height: 38vh;
-        max-height: 38dvh;
+        aspect-ratio: var(--asp, 9 / 16);
+        max-height: 62vh;
+        max-height: 62dvh;
       }
     }
 
@@ -352,11 +374,13 @@
 
     .comic-grid.mode-slides .panel-frame {
       height: auto;
-      max-height: min(36vh, 200px);
-      max-height: min(36dvh, 200px);
-      min-height: 140px;
-      aspect-ratio: 4 / 3;
+      max-height: none;
+      min-height: 0;
+      aspect-ratio: auto;
       flex-shrink: 0;
+      width: 100%;
+      margin-inline: 0;
+      display: block;
     }
 
     .comic-grid.mode-slides .dialogue-zone {
@@ -377,6 +401,8 @@
         height: 100%;
         max-height: none;
         min-height: 0;
+        width: 100%;
+        margin-inline: 0;
         aspect-ratio: auto;
         border-bottom: none;
         border-right: 1px solid var(--border-strong);
@@ -549,11 +575,19 @@
     }
 
     body.is-compact .comic-grid.mode-slides .panel-frame {
-      flex: 0 0 var(--panel-h, 100px);
+      flex: 0 0 var(--panel-h, 240px);
       width: 100%;
-      height: var(--panel-h, 100px);
+      height: var(--panel-h, 240px);
       min-height: 0;
-      max-height: var(--panel-h, 100px);
+      max-height: var(--panel-h, 240px);
+      aspect-ratio: auto;
+      margin-inline: 0;
+      border-bottom: 1px solid var(--border-strong);
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
     }
 
     body.is-compact .panel-badge {
@@ -620,16 +654,156 @@
     }
 
     @media (max-width: 619px) {
-      body.is-slides:not(.is-compact) .comic-grid.mode-slides .panel-frame {
-        height: auto;
-        max-height: min(32vh, 185px);
-        max-height: min(32dvh, 185px);
-        min-height: 128px;
-        aspect-ratio: 4 / 3;
+      body.is-slides:not(.is-compact) .topbar {
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.62);
+      }
+
+      body.dark.is-slides:not(.is-compact) .topbar {
+        background: rgba(12, 16, 24, 0.62);
+      }
+
+      body.is-slides:not(.is-compact) .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        max-width: none;
+        padding: 0;
+        position: relative;
+        align-items: stretch;
+      }
+
+      body.is-slides:not(.is-compact) .comic-grid.mode-slides {
+        max-width: none;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
       }
 
       body.is-slides:not(.is-compact) .comic-grid.mode-slides .comic-panel.is-active {
-        max-height: var(--slides-shell-h, 400px);
+        position: relative;
+        height: 100%;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: hidden;
+        background: #0f172a;
+      }
+
+      body.is-slides:not(.is-compact) .comic-grid.mode-slides .panel-frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        cursor: zoom-in;
+      }
+
+      body.is-slides:not(.is-compact) .comic-grid.mode-slides .panel-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+      }
+
+      body.is-slides:not(.is-compact) .comic-grid.mode-slides .dialogue-zone {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+        z-index: 5;
+        flex: none;
+        max-height: min(40%, 280px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding: 18px 12px 8px;
+        gap: 10px;
+        border: none;
+        background:
+          linear-gradient(to top, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0) 100%),
+          rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(18px) saturate(1.35);
+        -webkit-backdrop-filter: blur(18px) saturate(1.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+
+      body.dark.is-slides:not(.is-compact) .comic-grid.mode-slides .dialogue-zone {
+        background:
+          linear-gradient(to top, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 100%),
+          rgba(12, 16, 24, 0.28);
+      }
+
+      body.is-slides:not(.is-compact) .slide-nav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 6;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(18px) saturate(1.35);
+        -webkit-backdrop-filter: blur(18px) saturate(1.35);
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
+      }
+
+      body.dark.is-slides:not(.is-compact) .slide-nav {
+        background: rgba(8, 12, 20, 0.32);
+        border-top-color: rgba(148, 163, 184, 0.18);
+      }
+
+      body.is-slides:not(.is-compact) .slide-nav .nav-btn {
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      }
+
+      body.dark.is-slides:not(.is-compact) .slide-nav .nav-btn {
+        background: rgba(36, 48, 68, 0.78);
+      }
+
+      body.is-slides:not(.is-compact) .slide-nav .dot-btn {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+
+      body.dark.is-slides:not(.is-compact) .slide-nav .dot-btn {
+        background: rgba(36, 48, 68, 0.75);
+      }
+
+      body.is-slides:not(.is-compact) .panel-badge,
+      body.is-slides:not(.is-compact) .caption-box {
+        top: 12px;
+      }
+
+      body.is-slides:not(.is-compact) .bubble-text {
+        font-size: 13.5px;
+        line-height: 1.42;
+      }
+
+      /* Хвостик ломается поверх backdrop-filter — ровный пузырь */
+      body.is-slides:not(.is-compact) .speech-bubble::after {
+        display: none;
+      }
+
+      body.is-slides:not(.is-compact) .speech-bubble.role-ilya,
+      body.is-slides:not(.is-compact) .speech-bubble.role-max,
+      body.is-slides:not(.is-compact) .align-left .speech-bubble.role-denis,
+      body.is-slides:not(.is-compact) .align-right .speech-bubble.role-denis,
+      body.is-slides:not(.is-compact) .align-right .speech-bubble.role-ilya,
+      body.is-slides:not(.is-compact) .align-left .speech-bubble.role-max,
+      body.is-slides:not(.is-compact) .align-right .speech-bubble.role-max {
+        border-radius: var(--radius-bubble);
       }
     }
 
@@ -657,7 +831,16 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center top;
       display: block;
+    }
+
+    body.is-compact .comic-grid.mode-slides .panel-frame img {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      object-position: center center;
     }
 
     .panel-badge {
@@ -982,7 +1165,7 @@
     <main id="comicGrid" class="comic-grid mode-slides">
 
     <article class="comic-panel is-active" data-panel="1">
-      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(1)" title="Открыть кадр крупнее">
+      <div class="panel-frame" style="--asp: 9 / 16;" onclick="openLightbox(1)" title="Открыть кадр крупнее">
         <span class="panel-badge">1 / 5</span>
         <div class="caption-box caption-top">Четверг, 14:20. Отдел урегулирования убытков.</div>
         <img src="images/01_ilya_stop_max_before_sending.jpg" alt="Илья останавливает Макса у кнопки отправки" style="object-position: center 32%;" />
@@ -1001,7 +1184,7 @@
     </article>
 
     <article class="comic-panel" data-panel="2">
-      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(2)" title="Открыть кадр крупнее">
+      <div class="panel-frame" style="--asp: 9 / 16;" onclick="openLightbox(2)" title="Открыть кадр крупнее">
         <span class="panel-badge">2 / 5</span>
         <img src="images/02_max_explains_automated_denials.jpg" alt="Макс тянется к красной кнопке отправки отказов" style="object-position: center 28%;" />
       </div>
@@ -1019,7 +1202,7 @@
     </article>
 
     <article class="comic-panel" data-panel="3">
-      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(3)" title="Открыть кадр крупнее">
+      <div class="panel-frame" style="--asp: 9 / 16;" onclick="openLightbox(3)" title="Открыть кадр крупнее">
         <span class="panel-badge">3 / 5</span>
         <div class="caption-box caption-top">Отправка остановлена.</div>
         <img src="images/03_ilya_cancels_and_explains_risks.jpg" alt="Илья отменяет отправку и объясняет риск" style="object-position: center 22%;" />
@@ -1039,7 +1222,7 @@
           <div class="bubble-stack">
             <span class="bubble-name name-ilya">Илья</span>
             <div class="speech-bubble role-ilya">
-              <p class="bubble-text">Сорок пять писем — это не «оптимизация», если хоть в одном криво прочитана трасология. Дальше иски. Потом штраф омбудсмена. Шесть нулей.</p>
+              <p class="bubble-text">Сорок пять писем — это не «оптимизация», если хоть в одном криво прочитана трасология. Дальше иски. Потом штраф. Шесть нулей.</p>
             </div>
           </div>
         </div>
@@ -1047,7 +1230,7 @@
     </article>
 
     <article class="comic-panel" data-panel="4">
-      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(4)" title="Открыть кадр крупнее">
+      <div class="panel-frame" style="--asp: 9 / 16;" onclick="openLightbox(4)" title="Открыть кадр крупнее">
         <span class="panel-badge">4 / 5</span>
         <img src="images/04_max_says_letters_follow_standard.jpg" alt="Макс держит письмо и печать после остановки" style="object-position: center 18%;" />
       </div>
@@ -1065,7 +1248,7 @@
     </article>
 
     <article class="comic-panel panel-wide" data-panel="5">
-      <div class="panel-frame" style="--asp: 4 / 5;" onclick="openLightbox(5)" title="Открыть кадр крупнее">
+      <div class="panel-frame" style="--asp: 9 / 16;" onclick="openLightbox(5)" title="Открыть кадр крупнее">
         <span class="panel-badge">5 / 5</span>
         <div class="caption-box caption-top">Печать всё ещё у Макса.</div>
         <img src="images/05_ilya_human_responsibility_three_filters.jpg" alt="Илья хвалит черновик и возвращает границу ответственности" style="object-position: center 42%;" />
@@ -1271,18 +1454,26 @@
       const inFrame = window.self !== window.top;
       const narrow = window.matchMedia('(max-width: 619px)').matches;
       const shortViewport = window.innerHeight <= 640;
+      // Compact только для низкого iframe/embed — на обычном телефоне
+      // показываем вертикальный кадр на всю ширину без жёсткой обрезки.
       const compact =
         forceEmbed ||
-        (narrow && currentMode === 'slides') ||
-        (inFrame && shortViewport && currentMode === 'slides');
+        (inFrame && (shortViewport || narrow) && currentMode === 'slides');
 
       document.documentElement.classList.toggle('is-compact', compact);
       document.body.classList.toggle('is-compact', compact);
+
+      const h = window.innerHeight;
       if (compact) {
-        const h = window.innerHeight;
-        const panelH = Math.round(Math.min(120, Math.max(78, h * 0.24)));
+        const chrome = 96;
+        const contentH = Math.max(220, h - chrome);
+        // Вертикальные кадры 9:16: отдаём ~55% высоты контента, оставляя место диалогу
+        const panelH = Math.round(Math.min(contentH * 0.58, Math.max(200, contentH - 150)));
         document.documentElement.style.setProperty('--app-h', h + 'px');
         document.documentElement.style.setProperty('--panel-h', panelH + 'px');
+      } else if (narrow && currentMode === 'slides') {
+        document.documentElement.style.setProperty('--app-h', h + 'px');
+        document.documentElement.style.removeProperty('--panel-h');
       } else {
         document.documentElement.style.removeProperty('--app-h');
         document.documentElement.style.removeProperty('--panel-h');
